@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Form Validator</title>
+    <style>
+        .form-container {
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 30px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        input.valid {
+            border-color: #28a745;
+        }
+        
+        input.invalid {
+            border-color: #dc3545;
+        }
+        
+        .error-message {
+            color: #dc3545;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        button[type="submit"]:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Sign Up Form</h2>
+        <form id="signupForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Enter username">
+                <div class="error-message" id="usernameError"></div>
+            </div>
+            
+            <!-- TODO: Add email field -->
+             <div class="form-group">
+                 <label for="email">Email</label>
+                 <input type="text" id="email" placeholder="Enter email">
+                 <div class="error-message" id="emailError"></div>
+             </div>
+            <!-- TODO: Add password field -->
+             <div class="form-group">
+                 <label for="password">Password</label>
+                 <input type="password" id="password" placeholder="Enter password">
+                 <div class="error-message" id="passwordError"></div>
+             </div>
+            <!-- TODO: Add confirm password field -->
+             <div class="form-group">
+                 <label for="repassword">Confirm password</label>
+                 <input type="password" id="repassword" placeholder="Enter confirm password">
+                 <div class="error-message" id="repasswordError"></div>
+             </div>
+
+            <button type="submit" id="submitBtn" disabled >Sign Up</button>
+        </form>
+    </div>
+
+    <script>
+
+        const username = document.getElementById('username');
+        const email = document.getElementById('email');
+        const password = document.getElementById('password');
+        const repassword = document.getElementById('repassword');
+        const submit = document.getElementById('submitBtn');
+
+        function validateUsername(username) {
+            const value = username.trim();
+            if (value.length < 4 || value.length > 20) {
+                return showError('username', 'Username phải từ 4 đến 20 ký tự.');
+            }
+            if (!/^[a-zA-Z0-9]+$/.test(value)) {
+                return showError('username', 'Username chỉ được chứa chữ cái và số.');
+            }
+            return clearError('username');
+        }
+    
+        function validateEmail(email) {
+        
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; 
+            if (!emailRegex.test(email.trim())) {
+                return showError('email', 'Email không đúng định dạng.');
+            }
+            return clearError('email');
+        }
+    
+        function validatePassword(password) {
+            const value = password;
+
+            if (value.length < 8) {
+                return showError('password', 'Mật khẩu phải ít nhất 8 ký tự.');
+            }
+            if (!/[A-Z]/.test(value)) {
+                return showError('password', 'Mật khẩu phải chứa ít nhất 1 chữ cái viết hoa.');
+            }
+            if (!/[0-9]/.test(value)) {
+                return showError('password', 'Mật khẩu phải chứa ít nhất 1 chữ số.');
+            }
+            return clearError('password');
+        }
+    
+        function validatePasswordMatch(pass1, pass2) {
+        
+            if (pass2.length === 0 && pass1.length === 0) {
+                return showError('repassword', 'Vui lòng xác nhận mật khẩu.');
+            }
+            if (pass1 !== pass2) {
+                return showError('repassword', 'Mật khẩu xác nhận không khớp.');
+            }
+            return clearError('repassword');
+        }
+        
+        function showError(fieldId, message) {
+            const inputElement = document.getElementById(fieldId);
+            const errorElement = document.getElementById(fieldId + 'Error');
+        
+            inputElement.classList.remove('valid');
+            inputElement.classList.add('invalid');
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+            return false; 
+        }
+        
+        function clearError(fieldId) {
+            const inputElement = document.getElementById(fieldId);
+            const errorElement = document.getElementById(fieldId + 'Error');
+        
+            inputElement.classList.remove('invalid');
+            inputElement.classList.add('valid');
+            errorElement.textContent = '';
+            errorElement.classList.remove('show');
+            return true; 
+        }
+        
+        function validateForm() {
+        
+            const isUsernameValid = validateUsername(username.value);
+            const isEmailValid = validateEmail(email.value);
+            const isPasswordValid = validatePassword(password.value);
+        
+            const isPasswordMatchValid = validatePasswordMatch(
+                password.value, 
+                repassword.value
+            );
+
+            const isFormValid = isUsernameValid && isEmailValid && isPasswordValid && isPasswordMatchValid;
+
+            submitBtn.disabled = !isFormValid;
+        }
+        
+        // TODO: Add event listeners for real-time validation
+        
+        username.addEventListener('input', validateForm);
+        email.addEventListener('input', validateForm);
+        password.addEventListener('input', validateForm);
+        repassword.addEventListener('input', validateForm);
+
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            validateForm(); 
+
+            if (!submitBtn.disabled) {
+                alert('Đăng ký thành công!');
+            } else {
+                alert('Vui lòng hoàn thành tất cả các trường hợp lệ.');
+            }
+        });
+    </script>
+</body>
+</html>
